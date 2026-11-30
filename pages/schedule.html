@@ -1,1 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Schedule | Student Course Registration System</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* All selectors are prefixed (schedule-/tt-) to avoid clashing with style.css or other pages. */
+    .schedule-wrapper { width: 100%; max-width: 1100px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .schedule-heading { margin-bottom: 1.5rem; }
+    .schedule-heading p { color: var(--text-muted, rgba(255,255,255,.75)); margin-top: .5rem; }
+    .schedule-message { margin: 0 0 1rem; padding: .85rem 1rem; border-radius: var(--radius-md, 12px); border: 1px solid var(--glass-border, rgba(255,255,255,.25)); background: rgba(255,255,255,.08); }
+    .schedule-message[hidden] { display: none; }
+    .schedule-message.is-error { color: var(--error, #ff9aa2); border-color: rgba(255,154,162,.5); }
 
+    .schedule-scroll { overflow-x: auto; border-radius: var(--radius-md, 12px); border: 1px solid var(--glass-border, rgba(255,255,255,.25)); background: var(--glass-bg, rgba(255,255,255,.08)); }
+    .schedule-scroll:has(#scheduleGrid[hidden]) { display: none; }
+    #scheduleGrid { --hour-h: 64px; min-width: 760px; }
+    .tt-row { display: grid; grid-template-columns: 80px repeat(5, 1fr); }
+    .tt-head { border-bottom: 1px solid var(--glass-border, rgba(255,255,255,.25)); }
+    .tt-corner, .tt-day-label { padding: .8rem .5rem; text-align: center; font-weight: 700; font-size: .9rem; }
+    .tt-corner { color: var(--text-muted, rgba(255,255,255,.75)); font-weight: 600; }
+    .tt-time-col { position: relative; }
+    .tt-time-label { position: absolute; right: 8px; transform: translateY(-50%); font-size: .75rem; color: var(--text-muted, rgba(255,255,255,.75)); white-space: nowrap; }
+    .tt-time-col .tt-time-label:first-child { transform: none; }
+    .tt-day-col {
+      position: relative;
+      border-left: 1px solid var(--glass-border, rgba(255,255,255,.25));
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour-h) - 1px), rgba(255,255,255,.12) calc(var(--hour-h) - 1px), rgba(255,255,255,.12) var(--hour-h));
+    }
+    .tt-event {
+      position: absolute; box-sizing: border-box; overflow: hidden;
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 4px 6px; border-radius: 8px; border: 1px solid; color: #fff;
+      font-size: .75rem; line-height: 1.25;
+    }
+    .tt-event:focus-visible { outline: 2px solid var(--gold-400, #f5c542); outline-offset: 1px; z-index: 5; }
+    .tt-event.is-conflict { border-style: dashed; border-width: 2px; }
+    .tt-event-code { font-size: .8rem; }
+    .tt-event-time { opacity: .9; }
+
+    .schedule-empty { padding: 2rem 1rem; text-align: center; color: var(--text-muted, rgba(255,255,255,.75)); }
+    .schedule-empty[hidden] { display: none; }
+    .schedule-empty .btn { margin-top: 1rem; display: inline-block; }
+
+    .schedule-summary { margin-top: 2.25rem; }
+    .schedule-summary[hidden] { display: none; }
+    .schedule-summary h2 { font-size: 1.3rem; margin-bottom: .25rem; }
+    .schedule-totals { color: var(--text-muted, rgba(255,255,255,.75)); margin: 0 0 .75rem; font-size: .9rem; }
+    .schedule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+    .schedule-list li { display: flex; flex-direction: column; gap: .2rem; padding: .8rem 1rem; border: 1px solid var(--glass-border, rgba(255,255,255,.25)); border-radius: var(--radius-md, 12px); background: var(--glass-bg, rgba(255,255,255,.08)); }
+    .schedule-wrapper .course-detail { color: var(--text-muted, rgba(255,255,255,.75)); font-size: .9rem; margin: 0; }
+    @media (max-width: 520px) { .schedule-wrapper { margin-top: 1rem; } }
+  </style>
+  <!-- auth.js is intentionally NOT loaded: schedule.js handles its own session check and logout. -->
+  <script src="../js/schedule.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <a class="brand" href="dashboard.html"><span>Course Registration</span></a>
+    <nav aria-label="Primary">
+      <a class="btn btn-ghost" href="dashboard.html">Dashboard</a>
+      <a class="btn btn-ghost" href="courses.html">Browse Courses</a>
+      <a class="btn btn-ghost" href="register.html">Register</a>
+      <a class="btn btn-ghost" href="schedule.html" aria-current="page">My Schedule</a>
+      <button type="button" class="btn btn-ghost" data-action="logout">Logout</button>
+    </nav>
+  </header>
+
+  <main class="schedule-wrapper">
+    <div class="schedule-heading">
+      <h1>My Weekly Schedule</h1>
+      <p>Your registered courses arranged by day and time slot.</p>
+      <p id="schedule-welcome" class="course-detail"></p>
+    </div>
+
+    <div id="scheduleMessage" class="schedule-message" role="status" aria-live="polite" hidden></div>
+
+    <div id="scheduleEmpty" class="schedule-empty glass-card" hidden>
+      <p>You have not registered for any courses yet, so your schedule is empty.</p>
+      <a class="btn btn-primary" href="register.html">Register for Courses</a>
+    </div>
+
+    <div class="schedule-scroll">
+      <div id="scheduleGrid" role="table" aria-label="Weekly timetable" hidden></div>
+    </div>
+
+    <section id="scheduleSummary" class="schedule-summary" aria-labelledby="scheduleSummaryTitle" hidden>
+      <h2 id="scheduleSummaryTitle">Schedule Summary</h2>
+      <p id="scheduleTotals" class="schedule-totals"></p>
+      <ul id="scheduleList" class="schedule-list"></ul>
+    </section>
+  </main>
+</body>
+</html>
