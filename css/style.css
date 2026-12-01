@@ -235,3 +235,31 @@ input[aria-invalid="true"] { border-color: var(--error); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+
+.my-course-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: var(--glass-bg);
+}
+
+.my-course-info {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.drop-button {
+    color: #ff7777;
+    border: 1px solid rgba(255, 119, 119, 0.4);
+    white-space: nowrap;
+}
+
+.drop-button:hover {
+    background: rgba(255, 119, 119, 0.12);
+}

@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -59,16 +60,44 @@
     return element;
   }
 
+  // Updated: Display registered courses with Drop buttons
   function renderMyRegistrations(records) {
     listEl.replaceChildren();
+
     var mine = currentStudentRecords(records);
+
     if (!mine.length) {
-      listEl.appendChild(makeElement("li", "empty-state", "You have not registered for any courses yet."));
+      listEl.appendChild(
+        makeElement("li", "empty-state", "You have not registered for any courses yet.")
+      );
       return;
     }
+
     mine.forEach(function (record) {
-      var course = COURSES.find(function (item) { return item.code === record.courseCode; });
-      if (course) listEl.appendChild(makeElement("li", "", course.code + " — " + course.title));
+      var course = COURSES.find(function (item) {
+        return item.code === record.courseCode;
+      });
+
+      var item = makeElement("li", "my-course-item");
+
+      var courseName = course
+        ? course.code + " — " + course.title
+        : record.courseCode;
+
+      var courseInfo = makeElement("span", "my-course-info", courseName);
+
+      var dropButton = makeElement("button", "btn btn-ghost drop-button", "Drop Course");
+
+      dropButton.type = "button";
+
+      dropButton.addEventListener("click", function () {
+        dropCourse(record.courseCode);
+      });
+
+      item.appendChild(courseInfo);
+      item.appendChild(dropButton);
+
+      listEl.appendChild(item);
     });
   }
 
@@ -161,9 +190,43 @@
       courseCode: course.code,
       registeredAt: new Date().toISOString()
     });
+
     saveRegistrations(records);
+
     showMessage("success", "Registration confirmed! You are now enrolled in " + course.code + " — " + course.title + ".");
     renderCourses();
+  }
+
+  // New: Drop registered course
+  function dropCourse(courseCode) {
+    var course = COURSES.find(function (item) {
+      return item.code === courseCode;
+    });
+
+    var courseName = course ? course.title : courseCode;
+
+    if (!window.confirm("Are you sure you want to drop " + courseName + "?")) {
+      return;
+    }
+
+    var records = getRegistrations();
+
+    var updatedRecords = records.filter(function (record) {
+      return !(
+        record.email === session.email &&
+        record.courseCode === courseCode
+      );
+    });
+
+    try {
+      saveRegistrations(updatedRecords);
+
+      showMessage("success", "You have successfully dropped " + courseName + ".");
+
+      renderCourses();
+    } catch (error) {
+      showMessage("error", "Unable to drop this course. Please try again.");
+    }
   }
 
   if (!session || !session.email) {
