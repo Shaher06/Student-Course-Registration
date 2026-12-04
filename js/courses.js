@@ -1,145 +1,207 @@
-const coursesData = [
-  {
-    code: "CS101",
-    title: "Introduction to AI",
-    instructor: "Dr. Amr Ghonem",
-    credits: 4,
-    dayTime: "Sun / Tue 10:00 AM - 11:30 AM",
-    seatsAvailable: 586,
-    totalSeats: 600
-  },
-  {
-    code: "CS204",
-    title: "Database Management Systems 2",
-    instructor: "Dr. Mona El-Sayed",
-    credits: 3,
-    dayTime: "Mon / Wed 12:00 PM - 1:30 PM",
-    seatsAvailable: 580,
-    totalSeats: 600
-  },
-  {
-    code: "SE301",
-    title: "Software Engineering",
-    instructor: "Dr. Amr Ghonem",
-    credits: 4,
-    dayTime: "Tue / Thu 2:00 PM - 4:00 PM",
-    seatsAvailable: 578,
-    totalSeats: 600
-  },
-  {
-    code: "MATH201",
-    title: "Discrete Mathematics",
-    instructor: "Dr. Khaled Mohamed",
-    credits: 3,
-    dayTime: "Sun / Wed 8:30 AM - 10:00 AM",
-    seatsAvailable: 548,
-    totalSeats: 600
-  },
-  {
-    code: "IT105",
-    title: "Network 1",
-    instructor: "Dr. Eslam Zakarya",
-    credits: 3,
-    dayTime: "Thu 10:00 AM - 12:00 PM",
-    seatsAvailable: 579,
-    totalSeats: 600
-  },
-  {
-    code: "IT202",
-    title: "Operating Systems & Linux Administration",
-    instructor: "Ahmed Hesham Mostafa",
-    credits: 3,
-    dayTime: "Sun / Tue 12:00 PM - 1:30 PM",
-    seatsAvailable: 590,
-    totalSeats: 600
-  },
-  {
-    code: "PS210",
-    title: "Programming Language 3",
-    instructor: "Dr. Islam Gamal",
-    credits: 3,
-    dayTime: "Mon / Wed 2:00 PM - 3:30 PM",
-    seatsAvailable:587 ,
-    totalSeats: 600
-  }
-];
+(function () {
+  "use strict";
 
-const courseListEl = document.getElementById("courseList");
-const searchInputEl = document.getElementById("searchInput");
-const creditFilterEl = document.getElementById("creditFilter");
-const modalEl = document.getElementById("courseModal");
-const closeModalBtn = document.getElementById("closeModalBtn");
+  const INITIAL_COURSES = [
+    {
+      code: "CS101",
+      title: "Introduction to AI",
+      instructor: "Dr. Amr Ghonem",
+      credits: 4,
+      dayTime: "Sun / Tue 10:00 AM - 11:30 AM",
+      seatsAvailable: 586,
+      totalSeats: 600
+    },
+    {
+      code: "CS204",
+      title: "Database Management Systems 2",
+      instructor: "Dr. Mona El-Sayed",
+      credits: 3,
+      dayTime: "Mon / Wed 12:00 PM - 1:30 PM",
+      seatsAvailable: 580,
+      totalSeats: 600
+    },
+    {
+      code: "SE301",
+      title: "Software Engineering",
+      instructor: "Dr. Amr Ghonem",
+      credits: 4,
+      dayTime: "Tue / Thu 2:00 PM - 4:00 PM",
+      seatsAvailable: 578,
+      totalSeats: 600
+    },
+    {
+      code: "MATH201",
+      title: "Discrete Mathematics",
+      instructor: "Dr. Khaled Mohamed",
+      credits: 3,
+      dayTime: "Sun / Wed 8:30 AM - 10:00 AM",
+      seatsAvailable: 548,
+      totalSeats: 600
+    },
+    {
+      code: "IT105",
+      title: "Network 1",
+      instructor: "Dr. Eslam Zakarya",
+      credits: 3,
+      dayTime: "Thu 10:00 AM - 12:00 PM",
+      seatsAvailable: 579,
+      totalSeats: 600
+    },
+    {
+      code: "IT202",
+      title: "Operating Systems & Linux Administration",
+      instructor: "Ahmed Hesham Mostafa",
+      credits: 3,
+      dayTime: "Sun / Tue 12:00 PM - 1:30 PM",
+      seatsAvailable: 590,
+      totalSeats: 600
+    },
+    {
+      code: "PS210",
+      title: "Programming Language 3",
+      instructor: "Dr. Islam Gamal",
+      credits: 3,
+      dayTime: "Mon / Wed 2:00 PM - 3:30 PM",
+      seatsAvailable: 587,
+      totalSeats: 600
+    }
+  ];
 
-function renderCourses(list) {
-  courseListEl.innerHTML = "";
-
-  if (list.length === 0) {
-    courseListEl.innerHTML = "<p>No courses match your search.</p>";
-    return;
+  if (!window.CourseStore) {
+    throw new Error(
+      "CourseStore is missing. Load course-store.js before courses.js."
+    );
   }
 
-  list.forEach((course) => {
-    const card = document.createElement("article");
-    card.className = "course-card glass-card";
-    card.innerHTML = `
-      <div>
-        <div class="course-code">${course.code} • ${course.credits} Credit Hours</div>
-        <h2 class="course-title">${course.title}</h2>
-        <div class="course-meta">Instructor: ${course.instructor}</div>
-      </div>
-      <button type="button" class="btn btn-primary" onclick="openCourseDetails('${course.code}')">
-        View Details
-      </button>
-    `;
-    courseListEl.appendChild(card);
-  });
-}
+  // Save the original list only the first time, even if this script
+  // is loaded from the registration page.
+  if (!CourseStore.hasStoredCourses()) {
+    CourseStore.saveCourses(INITIAL_COURSES);
+  }
 
-function filterCourses() {
-  const query = searchInputEl.value.toLowerCase().trim();
-  const selectedCredits = creditFilterEl.value;
+  const courseListEl = document.getElementById("courseList");
 
-  const filtered = coursesData.filter((course) => {
-    const matchesText =
-      course.code.toLowerCase().includes(query) ||
-      course.title.toLowerCase().includes(query) ||
-      course.instructor.toLowerCase().includes(query);
+  // This file is also loaded by the registration page to initialize the catalog.
+  // That page does not have the course browsing UI elements.
+  if (!courseListEl) return;
 
-    const matchesCredits =
-      selectedCredits === "all" || course.credits === Number(selectedCredits);
+  let coursesData = CourseStore.getCourses();
+  let selectedCourseCode = null;
 
-    return matchesText && matchesCredits;
-  });
+  const searchInputEl = document.getElementById("searchInput");
+  const creditFilterEl = document.getElementById("creditFilter");
+  const modalEl = document.getElementById("courseModal");
+  const closeModalBtn = document.getElementById("closeModalBtn");
 
-  renderCourses(filtered);
-}
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
 
-function openCourseDetails(courseCode) {
-  const course = coursesData.find((c) => c.code === courseCode);
-  if (!course) return;
+  function renderCourses(list) {
+    courseListEl.replaceChildren();
 
-  document.getElementById("modalTitle").textContent = course.title;
-  document.getElementById("modalCode").textContent = course.code;
-  document.getElementById("modalInstructor").textContent = course.instructor;
-  document.getElementById("modalCredits").textContent = `${course.credits} Hours`;
-  document.getElementById("modalSchedule").textContent = course.dayTime;
-  document.getElementById("modalSeats").textContent =
-    `${course.seatsAvailable} / ${course.totalSeats} seats open`;
+    if (list.length === 0) {
+      courseListEl.appendChild(
+        makeElement("p", "", "No courses match your search.")
+      );
+      return;
+    }
 
-  modalEl.style.display = "flex";
-}
+    list.forEach((course) => {
+      const card = makeElement("article", "course-card glass-card");
+      const details = document.createElement("div");
 
-closeModalBtn.addEventListener("click", () => {
-  modalEl.style.display = "none";
-});
+      details.appendChild(
+        makeElement(
+          "div",
+          "course-code",
+          `${course.code} • ${course.credits} Credit Hours`
+        )
+      );
+      details.appendChild(makeElement("h2", "course-title", course.title));
+      details.appendChild(
+        makeElement("div", "course-meta", `Instructor: ${course.instructor}`)
+      );
 
-window.addEventListener("click", (e) => {
-  if (e.target === modalEl) {
+      const button = makeElement("button", "btn btn-primary", "View Details");
+      button.type = "button";
+      button.addEventListener("click", () => openCourseDetails(course.code));
+
+      card.append(details, button);
+      courseListEl.appendChild(card);
+    });
+  }
+
+  function filterCourses() {
+    const query = searchInputEl.value.toLowerCase().trim();
+    const selectedCredits = creditFilterEl.value;
+
+    const filtered = coursesData.filter((course) => {
+      const matchesText =
+        course.code.toLowerCase().includes(query) ||
+        course.title.toLowerCase().includes(query) ||
+        course.instructor.toLowerCase().includes(query);
+
+      const matchesCredits =
+        selectedCredits === "all" ||
+        course.credits === Number(selectedCredits);
+
+      return matchesText && matchesCredits;
+    });
+
+    renderCourses(filtered);
+  }
+
+  function openCourseDetails(courseCode) {
+    const course = coursesData.find((item) => item.code === courseCode);
+    if (!course) return;
+    selectedCourseCode = courseCode;
+
+    document.getElementById("modalTitle").textContent = course.title;
+    document.getElementById("modalCode").textContent = course.code;
+    document.getElementById("modalInstructor").textContent = course.instructor;
+    document.getElementById("modalCredits").textContent =
+      `${course.credits} Hours`;
+    document.getElementById("modalSchedule").textContent =
+      course.schedule || course.dayTime || "";
+    document.getElementById("modalSeats").textContent =
+      `${CourseStore.getAvailableSeats(course.code)} / ${course.totalSeats} seats open`;
+
+    modalEl.style.display = "flex";
+  }
+
+  function closeCourseDetails() {
     modalEl.style.display = "none";
   }
-});
 
-searchInputEl.addEventListener("input", filterCourses);
-creditFilterEl.addEventListener("change", filterCourses);
+  closeModalBtn.addEventListener("click", closeCourseDetails);
 
-renderCourses(coursesData);
+  window.addEventListener("click", (event) => {
+    if (event.target === modalEl) {
+      closeCourseDetails();
+    }
+  });
+
+  searchInputEl.addEventListener("input", filterCourses);
+  creditFilterEl.addEventListener("change", filterCourses);
+
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key !== CourseStore.storageKey &&
+      event.key !== CourseStore.registrationsStorageKey
+    ) return;
+
+    if (event.key === CourseStore.storageKey) {
+      coursesData = CourseStore.getCourses();
+      filterCourses();
+    }
+
+    if (selectedCourseCode) openCourseDetails(selectedCourseCode);
+  });
+
+  renderCourses(coursesData);
+})();
+

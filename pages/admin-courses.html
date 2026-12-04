@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Courses | Student Course Registration System</title>
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin-courses.css">
+
+  <script src="../js/course-store.js" defer></script>
+  <script src="../js/courses.js" defer></script>
+  <script src="../js/admin-courses.js" defer></script>
+</head>
+
+<body class="auth-page">
+  <header class="site-header">
+    <a class="brand" href="dashboard.html">
+      <span>Course Registration</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <a class="btn btn-ghost" href="dashboard.html">Dashboard</a>
+      <a class="btn btn-ghost" href="courses.html">Browse Courses</a>
+      <button type="button" class="btn btn-ghost" id="logoutButton">
+        Logout
+      </button>
+    </nav>
+  </header>
+
+  <main class="admin-wrapper">
+    <h1>Manage Courses</h1>
+    <p class="admin-note">
+      Course changes are saved in this browser only. They will not appear on
+      another device.
+    </p>
+
+    <div
+      id="adminMessage"
+      class="admin-message"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <div class="admin-layout">
+      <section class="admin-panel glass-card" aria-labelledby="courseFormTitle">
+        <h2 id="courseFormTitle">Add a Course</h2>
+
+        <form id="courseForm" class="admin-form">
+          <label for="courseCode">Course code</label>
+          <input
+            id="courseCode"
+            name="code"
+            type="text"
+            maxlength="20"
+            required
+          >
+
+          <label for="courseTitle">Course title</label>
+          <input
+            id="courseTitle"
+            name="title"
+            type="text"
+            maxlength="120"
+            required
+          >
+
+          <label for="courseInstructor">Instructor</label>
+          <input
+            id="courseInstructor"
+            name="instructor"
+            type="text"
+            maxlength="100"
+            required
+          >
+
+          <label for="courseCredits">Credit hours</label>
+          <input
+            id="courseCredits"
+            name="credits"
+            type="number"
+            min="1"
+            max="12"
+            step="1"
+            required
+          >
+
+          <label for="courseSchedule">Schedule</label>
+          <input
+            id="courseSchedule"
+            name="schedule"
+            type="text"
+            maxlength="100"
+            placeholder="Sun / Tue 10:00 AM - 11:30 AM"
+            required
+          >
+
+          <label for="courseSeatsAvailable">Available seats</label>
+          <input
+            id="courseSeatsAvailable"
+            name="seatsAvailable"
+            type="number"
+            min="0"
+            step="1"
+            required
+          >
+
+          <label for="courseTotalSeats">Total seats</label>
+          <input
+            id="courseTotalSeats"
+            name="totalSeats"
+            type="number"
+            min="1"
+            step="1"
+            required
+          >
+
+          <div class="admin-actions">
+            <button
+              id="saveCourseButton"
+              type="submit"
+              class="btn btn-primary"
+            >
+              Add Course
+            </button>
+
+            <button
+              id="cancelEditButton"
+              type="button"
+              class="btn btn-ghost"
+              hidden
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel glass-card" aria-labelledby="courseListTitle">
+        <h2 id="courseListTitle">Course Catalog</h2>
+
+        <div class="course-table-wrap">
+          <table class="course-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Instructor</th>
+                <th>Credits</th>
+                <th>Seats</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="courseTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div id="editCourseModal" class="edit-modal" hidden>
+  <div class="edit-modal-backdrop" data-close-edit-modal></div>
+
+  <section
+    class="edit-modal-dialog glass-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editCourseModalTitle"
+  >
+    <div class="edit-modal-header">
+      <h2 id="editCourseModalTitle">Edit Course</h2>
+      <button
+        type="button"
+        id="closeEditModal"
+        class="btn btn-ghost"
+        aria-label="Close edit course window"
+      >
+        ×
+      </button>
+    </div>
+
+    <form id="editCourseForm" class="admin-form">
+      <label for="editCourseCode">Course code</label>
+      <input id="editCourseCode" name="code" type="text" readonly>
+
+      <label for="editCourseTitle">Course title</label>
+      <input
+        id="editCourseTitle"
+        name="title"
+        type="text"
+        maxlength="120"
+        required
+      >
+
+      <label for="editCourseInstructor">Instructor</label>
+      <input
+        id="editCourseInstructor"
+        name="instructor"
+        type="text"
+        maxlength="100"
+        required
+      >
+
+      <label for="editCourseCredits">Credit hours</label>
+      <input
+        id="editCourseCredits"
+        name="credits"
+        type="number"
+        min="1"
+        max="12"
+        step="1"
+        required
+      >
+
+      <label for="editCourseSchedule">Schedule</label>
+      <input
+        id="editCourseSchedule"
+        name="schedule"
+        type="text"
+        maxlength="100"
+        required
+      >
+
+      <label for="editCourseSeatsAvailable">Available seats</label>
+      <input
+        id="editCourseSeatsAvailable"
+        name="seatsAvailable"
+        type="number"
+        min="0"
+        step="1"
+        required
+      >
+
+      <label for="editCourseTotalSeats">Total seats</label>
+      <input
+        id="editCourseTotalSeats"
+        name="totalSeats"
+        type="number"
+        min="1"
+        step="1"
+        required
+      >
+
+      <div class="admin-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button
+          type="button"
+          id="cancelEditModal"
+          class="btn btn-ghost"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+  </main>
+</body>
+</html>
