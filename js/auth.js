@@ -168,18 +168,27 @@
     window.location.href = "login.html";
   }
 
-  function initDashboard() {
-    var session = getSession();
-    if (!session) {
-      window.location.replace("login.html");
-      return;
-    }
-    document.getElementById("user-name").textContent = session.fullName;
-    document.getElementById("user-role").textContent = ROLE_LABELS[session.role] || session.role;
-    document.querySelectorAll("[data-action='logout']").forEach(function (button) {
-      button.addEventListener("click", logout);
-    });
+ function initDashboard() {
+  var session = getSession();
+
+  if (!session || !session.email) {
+    window.location.replace("login.html");
+    return;
   }
+
+  document.getElementById("user-name").textContent = session.fullName;
+  document.getElementById("user-role").textContent =
+    ROLE_LABELS[session.role] || session.role;
+
+  document.querySelectorAll("[data-role-only]").forEach(function (element) {
+    element.hidden =
+      element.getAttribute("data-role-only") !== session.role;
+  });
+
+  document.querySelectorAll("[data-action='logout']").forEach(function (button) {
+    button.addEventListener("click", logout);
+  });
+}
 
   /* ---------- Page bootstrap ---------- */
 
@@ -192,3 +201,4 @@
     if (document.getElementById("user-role")) { initDashboard(); }
   });
 })();
+
