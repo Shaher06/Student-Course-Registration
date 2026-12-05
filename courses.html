@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses | Student Course Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/pages.js" defer></script>
+</head>
+<body data-page="courses" data-access="student">
+  <!-- Header and footer are drawn by js/core.js (Layout.render) so they are identical on every page -->
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1>Available Courses</h1>
+    <p class="subtitle">Search, view details, and register. Registration is confirmed only if a seat is free and you are not already in the course.</p>
+
+  <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search by course code, title, or instructor…" aria-label="Search courses">
+      <select id="credit-filter" aria-label="Filter by credit hours">
+        <option value="all">All credit hours</option>
+        <option value="2">2 credit hours</option>
+        <option value="3">3 credit hours</option>
+        <option value="4">4 credit hours</option>
+      </select>
+      <select id="status-filter" aria-label="Filter by status">
+        <option value="all">All courses</option>
+        <option value="open">Seats available</option>
+        <option value="full">Full courses</option>
+        <option value="mine">My registered courses</option>
+      </select>
+    </div>
+
+    <section id="course-grid" class="course-grid" aria-label="Courses"></section>
+  </main>
+
+  <!-- FR-6: course details (native <dialog>: Esc key and focus handling are built in) -->
+  <dialog id="details-dialog">
+    <div class="glass-card dialog-box">
+      <h2 id="d-title">Course</h2>
+      <div class="detail-row"><strong>Course Code</strong><span id="d-code"></span></div>
+      <div class="detail-row"><strong>Instructor</strong><span id="d-instructor"></span></div>
+      <div class="detail-row"><strong>Credit Hours</strong><span id="d-credits"></span></div>
+      <div class="detail-row"><strong>Day / Time</strong><span id="d-time"></span></div>
+      <div class="detail-row"><strong>Seats</strong><span id="d-seats"></span></div>
+      <form method="dialog" class="dialog-actions">
+        <button class="btn btn-ghost">Close</button>
+        <button type="button" class="btn btn-primary" id="d-register">Register</button>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

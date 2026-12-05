@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Courses | Student Course Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/pages.js" defer></script>
+</head>
+<body data-page="dashboard" data-access="student">
+  <!-- Header and footer are drawn by js/core.js (Layout.render) so they are identical on every page -->
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1 id="welcome">Welcome</h1>
+    <p class="subtitle">Your registered courses. Drop a course to free its seat.</p>
+
+  <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <div class="stats">
+      <div class="stat glass-card"><strong id="stat-courses">0</strong><span>Registered courses</span></div>
+      <div class="stat glass-card"><strong id="stat-credits">0</strong><span>Credit hours</span></div>
+    </div>
+
+    <div id="empty" class="glass-card empty-box" hidden>
+      <p>You have not registered for any courses yet.</p>
+      <a class="btn btn-primary" href="courses.html">Browse Courses</a>
+    </div>
+
+    <ul id="my-courses" class="item-list"></ul>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

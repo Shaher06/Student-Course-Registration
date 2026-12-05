@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Student Course Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/pages.js" defer></script>
+</head>
+<body data-page="index" data-access="guest">
+  <!-- Header and footer are drawn by js/core.js (Layout.render) so they are identical on every page -->
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container page-center">
+    <section class="glass-card auth-card" aria-labelledby="title">
+      <h1 id="title">Welcome Back</h1>
+      <p class="subtitle">Sign in to your university account to continue.</p>
+
+      <form id="login-form" novalidate>
+        <div class="message" role="alert" hidden></div>
+
+        <fieldset class="role-selector">
+          <legend>Sign in as</legend>
+          <div class="role-options">
+            <label class="role-option"><input type="radio" name="role" value="student" checked><span>Student</span></label>
+            <label class="role-option"><input type="radio" name="role" value="administrator"><span>Administrator</span></label>
+          </div>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="name@university.edu">
+          <p class="field-error"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="toggle-password" data-target="password" aria-label="Show or hide password">Show</button>
+          </div>
+          <p class="field-error"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <p class="card-footer">New student? <a href="signup.html">Create an account</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

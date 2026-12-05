@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Schedule | Student Course Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/pages.js" defer></script>
+</head>
+<body data-page="schedule" data-access="student">
+  <!-- Header and footer are drawn by js/core.js (Layout.render) so they are identical on every page -->
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <h1>My Weekly Schedule</h1>
+    <p class="subtitle">Your registered courses arranged by day and time.</p>
+
+  <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <div id="empty" class="glass-card empty-box" hidden>
+      <p>You have not registered for any courses yet, so your schedule is empty.</p>
+      <a class="btn btn-primary" href="courses.html">Register for Courses</a>
+    </div>
+
+    <div id="timetable-scroll" class="timetable-scroll">
+      <div id="timetable" role="table" aria-label="Weekly timetable"></div>
+    </div>
+
+    <section id="summary" class="summary" hidden>
+      <h2>Schedule Summary</h2>
+      <p id="totals" class="muted"></p>
+      <ul id="summary-list" class="item-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

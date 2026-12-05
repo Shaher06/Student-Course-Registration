@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account | Student Course Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/pages.js" defer></script>
+</head>
+<body data-page="signup" data-access="guest">
+  <!-- Header and footer are drawn by js/core.js (Layout.render) so they are identical on every page -->
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container page-center">
+    <section class="glass-card auth-card" aria-labelledby="title">
+      <h1 id="title">Create Account</h1>
+      <p class="subtitle">Student registration. Fill in your details to get started.</p>
+
+      <form id="signup-form" novalidate>
+        <div class="message" role="alert" hidden></div>
+
+        <div class="form-field">
+          <label for="full-name">Full Name</label>
+          <input type="text" id="full-name" name="fullName" autocomplete="name" placeholder="Your full name">
+          <p class="field-error"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="name@university.edu">
+          <p class="field-error"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" autocomplete="new-password" placeholder="At least 8 characters">
+            <button type="button" class="toggle-password" data-target="password" aria-label="Show or hide password">Show</button>
+          </div>
+          <p class="field-error"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="confirm-password">Confirm Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="confirm-password" name="confirmPassword" autocomplete="new-password" placeholder="Re-enter your password">
+            <button type="button" class="toggle-password" data-target="confirm-password" aria-label="Show or hide password">Show</button>
+          </div>
+          <p class="field-error"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <p class="card-footer">Already have an account? <a href="index.html">Back to Sign In</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>
